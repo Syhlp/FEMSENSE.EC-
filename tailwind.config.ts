@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss'
 
 export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       fontFamily: {
@@ -24,7 +24,7 @@ export default {
         trafficAmberAccent: '#B26B00',
         trafficRedBg: '#FDE9EE',
         trafficRedAccent: '#C22749',
-        manchesterOrangeBg: '#FFFFEFE3',
+        manchesterOrangeBg: '#FFF2E8',
         manchesterOrangeAccent: '#D95B16',
         manchesterBlueBg: '#EAF3FD',
         manchesterBlueAccent: '#2465B0',
