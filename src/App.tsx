@@ -36,7 +36,7 @@ export default function App() {
               }}
             />
             <div>
-              <h1 className="text-base font-bold leading-tight">FEMSENSE.EC Pacientes</h1>
+              <h1 className="text-sm font-bold leading-tight">FEMSENSE. EC, GINECOLOGIA-OBSTETRICIA-INTEGRAL</h1>
               <p className="text-xs text-roseTextMuted">
                 IG {FEMSENSE_BRAND.instagramHandle} • TikTok {FEMSENSE_BRAND.tiktokHandle}
               </p>
