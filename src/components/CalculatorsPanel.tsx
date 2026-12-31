@@ -1,18 +1,32 @@
 import { useMemo, useState } from 'react';
+import { buildWhatsAppUrl } from '../data/femsenseData';
+import type { ManchesterLevel } from '../types/femsense';
 import { calculateCycleWindow, calculatePregnancyFromFur } from '../utils/clinical';
 
 interface Props {
   onAttachSummaryToBooking: (summaryText: string) => void;
+  onSyncTriage?: (payload: {
+    level: Exclude<ManchesterLevel, null> | null;
+    symptomIds: string[];
+  }) => void;
 }
 
-export function CalculatorsPanel({ onAttachSummaryToBooking }: Props) {
+const IVU_SYMPTOMS = [
+  { id: 'dysuria', label: 'Ardor al orinar' },
+  { id: 'frequency', label: 'Frecuencia aumentada' },
+  { id: 'urgency', label: 'Urgencia urinaria' },
+  { id: 'turbid', label: 'Orina turbia' },
+  { id: 'suprapubic', label: 'Molestia suprapúbica' },
+];
+
+export function CalculatorsPanel({ onAttachSummaryToBooking, onSyncTriage }: Props) {
   const [fur, setFur] = useState('');
   const [cycleLength, setCycleLength] = useState(28);
 
-  // Tamizaje IVU y triaje orientativo
-  const [symptoms, setSymptoms] = useState<string[]>([]);
+  const [symptomIds, setSymptomIds] = useState<string[]>([]);
   const [fever, setFever] = useState(false);
   const [flankPain, setFlankPain] = useState(false);
+  const [hematuria, setHematuria] = useState(false);
   const [pregnantFlag, setPregnantFlag] = useState(false);
 
   const pregnancy = useMemo(() => (fur ? calculatePregnancyFromFur(fur) : null), [fur]);
@@ -21,59 +35,90 @@ export function CalculatorsPanel({ onAttachSummaryToBooking }: Props) {
     [fur, cycleLength],
   );
 
-  const toggleSymptom = (label: string) => {
-    setSymptoms((prev) =>
-      prev.includes(label) ? prev.filter((x) => x !== label) : [...prev, label],
-    );
-  };
-
   const triage = useMemo(() => {
     if (fever || flankPain) {
       return {
-        level: 'Rojo / Naranja — Valoración urgente',
+        code: 'ROJO' as const,
+        level: 'Rojo — Valoración urgente',
         classes: 'bg-trafficRedBg text-trafficRedAccent border-trafficRedAccent/30',
         advice:
-          'Signos de alarma (fiebre o dolor lumbar). Acude a urgencias o solicita atención prioritaria.',
+          'Fiebre o dolor lumbar sugieren posible compromiso alto. Acude a urgencias o solicita atención inmediata.',
       };
     }
-    if (pregnantFlag && symptoms.length > 0) {
+    if (pregnantFlag && symptomIds.length > 0) {
       return {
+        code: 'NARANJA' as const,
         level: 'Naranja — Prioridad obstétrica',
         classes:
           'bg-manchesterOrangeBg text-manchesterOrangeAccent border-manchesterOrangeAccent/30',
         advice: 'Síntomas urinarios en embarazo requieren evaluación médica pronta.',
       };
     }
-    if (symptoms.length >= 2) {
+    if (hematuria || symptomIds.length >= 2) {
       return {
+        code: 'AMARILLO' as const,
         level: 'Amarillo — Consulta programada corta',
         classes: 'bg-trafficAmberBg text-trafficAmberAccent border-trafficAmberAccent/30',
-        advice: 'Hidratación adecuada y consulta ginecológica/médica en las próximas 24–48 h.',
+        advice: 'Mantén hidratación y agenda consulta médica/ginecológica en 24–48 h.',
+      };
+    }
+    if (symptomIds.length === 1 || pregnantFlag) {
+      return {
+        code: 'VERDE' as const,
+        level: 'Verde — Orientación preventiva',
+        classes: 'bg-trafficGreenBg text-trafficGreenAccent border-trafficGreenAccent/30',
+        advice: 'Sin signos agudos graves. Puedes agendar control o seguimiento.',
       };
     }
     return {
-      level: 'Verde — Orientación preventiva',
-      classes: 'bg-trafficGreenBg text-trafficGreenAccent border-trafficGreenAccent/30',
-      advice: 'Sin signos agudos reportados. Puedes agendar control rutinario.',
+      code: null,
+      level: 'Sin clasificar',
+      classes: 'bg-roseSurface text-roseText border-roseOutline',
+      advice: 'Selecciona síntomas o signos de alarma para estimar el nivel orientativo.',
     };
-  }, [fever, flankPain, pregnantFlag, symptoms]);
+  }, [fever, flankPain, hematuria, pregnantFlag, symptomIds]);
+
+  const syncIds = (nextIds: string[]) => {
+    setSymptomIds(nextIds);
+    onSyncTriage?.({ level: triage.code, symptomIds: nextIds });
+  };
+
+  const toggleSymptom = (id: string) => {
+    const exists = symptomIds.includes(id);
+    const nextIds = exists ? symptomIds.filter((x) => x !== id) : [...symptomIds, id];
+    syncIds(nextIds);
+  };
+
+  const resetScreening = () => {
+    setSymptomIds([]);
+    setFever(false);
+    setFlankPain(false);
+    setHematuria(false);
+    setPregnantFlag(false);
+    onSyncTriage?.({ level: null, symptomIds: [] });
+  };
 
   const fmt = (d: Date) => d.toLocaleDateString('es-EC');
+
+  const selectedLabels = IVU_SYMPTOMS.filter((s) => symptomIds.includes(s.id)).map((s) => s.label);
 
   const buildSummary = () => {
     const parts = [`Triaje: ${triage.level}`];
     if (pregnancy) {
-      parts.push(
-        `EG aprox: ${pregnancy.weeks}s ${pregnancy.days}d (FPP ${fmt(pregnancy.fpp)})`,
-      );
+      parts.push(`EG aprox: ${pregnancy.weeks}s ${pregnancy.days}d (FPP ${fmt(pregnancy.fpp)})`);
     }
-    if (symptoms.length) parts.push(`Síntomas: ${symptoms.join(', ')}`);
-    onAttachSummaryToBooking(parts.join(' | '));
+    if (selectedLabels.length) parts.push(`IVU: ${selectedLabels.join(', ')}`);
+    if (hematuria) parts.push('Hematuria reportada');
+    if (pregnantFlag) parts.push('Embarazo probable/confirmado');
+    return parts.join(' | ');
   };
+
+  const whatsappHref = buildWhatsAppUrl(
+    `Hola FEMSENSE.EC, comparto mi tamizaje previo: ${buildSummary()}`,
+  );
 
   return (
     <section className="grid gap-4 lg:grid-cols-2">
-      {/* Calculadora obstétrica y de ciclo */}
       <div className="space-y-4 rounded-3xl border border-roseOutline bg-white p-5">
         <h2 className="text-base font-bold text-roseText">
           Calculadoras: Edad Gestacional, FPP y Ciclo
@@ -124,30 +169,36 @@ export function CalculatorsPanel({ onAttachSummaryToBooking }: Props) {
         )}
       </div>
 
-      {/* Tamizaje IVU y triaje */}
       <div className="space-y-4 rounded-3xl border border-roseOutline bg-white p-5">
-        <h2 className="text-base font-bold text-roseText">Tamizaje IVU y Triaje Orientativo</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-roseText">Tamizaje IVU y Triaje Orientativo</h2>
+          <button
+            type="button"
+            onClick={resetScreening}
+            className="rounded-lg border border-roseOutline px-2.5 py-1 text-[11px] font-semibold text-roseTextMuted hover:bg-roseSurface"
+          >
+            Limpiar
+          </button>
+        </div>
 
         <div className="flex flex-wrap gap-2">
-          {['Ardor al orinar', 'Frecuencia aumentada', 'Urgencia urinaria', 'Orina turbia'].map(
-            (item) => {
-              const active = symptoms.includes(item);
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => toggleSymptom(item)}
-                  className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${
-                    active
-                      ? 'border-rosePrimary bg-rosePrimary text-white'
-                      : 'border-roseOutline bg-roseSurface text-roseText'
-                  }`}
-                >
-                  {item}
-                </button>
-              );
-            },
-          )}
+          {IVU_SYMPTOMS.map((item) => {
+            const active = symptomIds.includes(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => toggleSymptom(item.id)}
+                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${
+                  active
+                    ? 'border-rosePrimary bg-rosePrimary text-white'
+                    : 'border-roseOutline bg-roseSurface text-roseText'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex flex-wrap gap-4 text-xs text-roseText">
@@ -166,6 +217,14 @@ export function CalculatorsPanel({ onAttachSummaryToBooking }: Props) {
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
+              checked={hematuria}
+              onChange={(e) => setHematuria(e.target.checked)}
+            />
+            Orina con sangre
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
               checked={pregnantFlag}
               onChange={(e) => setPregnantFlag(e.target.checked)}
             />
@@ -174,17 +233,32 @@ export function CalculatorsPanel({ onAttachSummaryToBooking }: Props) {
         </div>
 
         <div className={`rounded-2xl border p-3.5 text-xs ${triage.classes}`}>
-          <p className="font-bold">{triage.level}</p>
+          <p className="font-bold">
+            {triage.level} · {symptomIds.length} síntoma(s)
+          </p>
           <p className="mt-1">{triage.advice}</p>
         </div>
 
-        <button
-          type="button"
-          onClick={buildSummary}
-          className="w-full rounded-xl bg-rosePrimary py-2.5 text-xs font-semibold text-white hover:bg-rosePrimaryPressed"
-        >
-          Adjuntar resumen al formulario de cita
-        </button>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => {
+              onSyncTriage?.({ level: triage.code, symptomIds });
+              onAttachSummaryToBooking(buildSummary());
+            }}
+            className="rounded-xl bg-rosePrimary py-2.5 px-3 text-xs font-semibold text-white hover:bg-rosePrimaryPressed"
+          >
+            Adjuntar resumen a cita
+          </button>
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center rounded-xl border border-rosePrimary bg-roseSurface py-2.5 px-3 text-xs font-semibold text-rosePrimary hover:bg-rosePrimary hover:text-white"
+          >
+            Enviar por WhatsApp
+          </a>
+        </div>
       </div>
     </section>
   );
