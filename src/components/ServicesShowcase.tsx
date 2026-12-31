@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CAROUSEL_SLIDES,
   SERVICES,
@@ -15,6 +15,7 @@ interface Props {
 export function ServicesShowcase({ selectedServiceId, onSelectService }: Props) {
   const [category, setCategory] = useState<string>('Todos');
   const [slideIdx, setSlideIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   const categories = [
     'Todos',
@@ -29,14 +30,25 @@ export function ServicesShowcase({ selectedServiceId, onSelectService }: Props) 
   const filtered =
     category === 'Todos' ? SERVICES : SERVICES.filter((s) => s.category === category);
 
+  useEffect(() => {
+    if (paused || CAROUSEL_SLIDES.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setSlideIdx((i) => (i + 1) % CAROUSEL_SLIDES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
   const activeSlide: CarouselSlide = CAROUSEL_SLIDES[slideIdx % CAROUSEL_SLIDES.length];
   const activeSlideService =
     SERVICES.find((s) => s.id === activeSlide.serviceId) ?? SERVICES[0];
 
   return (
     <section className="space-y-4">
-      {/* Carrusel principal */}
-      <div className="relative overflow-hidden rounded-3xl border border-roseOutline bg-roseSurface shadow-sm">
+      <div
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        className="relative overflow-hidden rounded-3xl border border-roseOutline bg-roseSurface shadow-sm"
+      >
         <div className="grid md:grid-cols-2">
           <div className="relative aspect-[16/10] md:aspect-auto bg-roseSurfaceHigh">
             <img
@@ -55,11 +67,10 @@ export function ServicesShowcase({ selectedServiceId, onSelectService }: Props) 
           <div className="flex flex-col justify-between p-5 text-roseText">
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-roseTextMuted">
-                {activeSlideService.category} · {activeSlideService.modality} ·{' '}
-                {activeSlideService.duration}
+                {activeSlideService.category} · {activeSlideService.duration} ·{' '}
+                {slideIdx + 1}/{CAROUSEL_SLIDES.length}
               </p>
               <h2 className="text-xl font-bold">{activeSlide.title}</h2>
-              <p className="text-sm text-roseTextMuted">{activeSlide.subtitle}</p>
               <p className="text-xs text-roseText">{activeSlideService.summary}</p>
               <ul className="space-y-1 pt-1 text-xs">
                 {activeSlideService.includes.map((item) => (
@@ -71,40 +82,55 @@ export function ServicesShowcase({ selectedServiceId, onSelectService }: Props) 
               </p>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex gap-2">
+            <div className="mt-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSlideIdx(
+                        (i) => (i - 1 + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length,
+                      )
+                    }
+                    className="rounded-xl border border-roseOutline bg-white px-3 py-1.5 text-xs font-semibold hover:bg-roseSurfaceHigh"
+                  >
+                    ← Anterior
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSlideIdx((i) => (i + 1) % CAROUSEL_SLIDES.length)}
+                    className="rounded-xl border border-roseOutline bg-white px-3 py-1.5 text-xs font-semibold hover:bg-roseSurfaceHigh"
+                  >
+                    Siguiente →
+                  </button>
+                </div>
                 <button
                   type="button"
-                  onClick={() =>
-                    setSlideIdx(
-                      (i) => (i - 1 + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length,
-                    )
-                  }
-                  className="rounded-xl border border-roseOutline bg-white px-3 py-1.5 text-xs font-semibold hover:bg-roseSurfaceHigh"
+                  onClick={() => onSelectService(activeSlideService)}
+                  className="rounded-xl bg-rosePrimary px-4 py-2 text-xs font-semibold text-white hover:bg-rosePrimaryPressed"
                 >
-                  ← Anterior
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSlideIdx((i) => (i + 1) % CAROUSEL_SLIDES.length)}
-                  className="rounded-xl border border-roseOutline bg-white px-3 py-1.5 text-xs font-semibold hover:bg-roseSurfaceHigh"
-                >
-                  Siguiente →
+                  Agendar este servicio
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={() => onSelectService(activeSlideService)}
-                className="rounded-xl bg-rosePrimary px-4 py-2 text-xs font-semibold text-white hover:bg-rosePrimaryPressed"
-              >
-                Agendar este servicio
-              </button>
+
+              <div className="flex flex-wrap gap-1.5">
+                {CAROUSEL_SLIDES.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-label={`Ir a ${s.title}`}
+                    onClick={() => setSlideIdx(idx)}
+                    className={`h-2 rounded-full transition-all ${
+                      idx === slideIdx ? 'w-6 bg-rosePrimary' : 'w-2 bg-roseOutline'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Filtro por categoría */}
       <div className="flex flex-wrap gap-2">
         {categories.map((cat) => (
           <button
@@ -122,7 +148,6 @@ export function ServicesShowcase({ selectedServiceId, onSelectService }: Props) 
         ))}
       </div>
 
-      {/* Grid descriptivo */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((srv) => {
           const isSelected = srv.id === selectedServiceId;
@@ -148,7 +173,7 @@ export function ServicesShowcase({ selectedServiceId, onSelectService }: Props) 
                 </div>
                 <div className="flex items-center justify-between text-[11px] font-semibold text-roseTextMuted">
                   <span>{srv.category}</span>
-                  <span>{srv.modality}</span>
+                  <span>{srv.duration}</span>
                 </div>
                 <h3 className="text-sm font-bold text-roseText">{srv.name}</h3>
                 <p className="text-xs text-roseTextMuted">{srv.summary}</p>
