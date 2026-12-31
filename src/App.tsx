@@ -2,7 +2,12 @@ import React, { useState } from 'react';
 import { BookingScreen } from './components/booking/BookingScreen';
 import { CalculatorsPanel } from './components/CalculatorsPanel';
 import { ServicesShowcase } from './components/ServicesShowcase';
-import { BRAND_CONFIG, SERVICES, type ServiceItem } from './data/femsenseData';
+import {
+  BRAND_CONFIG,
+  SERVICES,
+  buildWhatsAppUrl,
+  type ServiceItem,
+} from './data/femsenseData';
 import { usePatientSession } from './hooks/usePatientSession';
 import { ManchesterLevel } from './types/femsense';
 import { assetUrl } from './utils/clinical';
@@ -54,6 +59,16 @@ export default function App() {
     setTab('booking');
   };
 
+  const generalWhatsAppUrl = buildWhatsAppUrl(
+    'Hola FEMSENSE.EC, deseo agendar una consulta o resolver una duda.',
+  );
+
+  const triageWhatsAppUrl = buildWhatsAppUrl(
+    `Hola FEMSENSE.EC, mi nivel de triaje actual es ${
+      state.manchesterLevel ?? 'Sin clasificar'
+    } con ${state.ivuRecord.selectedSymptomIds.length} síntoma(s) IVU.`,
+  );
+
   return (
     <div className="min-h-screen bg-roseBg text-roseText flex flex-col">
       <header className="sticky top-0 z-10 bg-roseSurfaceLowest border-b border-roseOutline px-4 py-3">
@@ -91,7 +106,7 @@ export default function App() {
                 </a>
                 <span>•</span>
                 <a
-                  href={BRAND_CONFIG.whatsappUrl}
+                  href={generalWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline hover:text-rosePrimary"
@@ -192,11 +207,23 @@ export default function App() {
         {tab === 'triage' && (
           <div className="space-y-4">
             <section className="rounded-3xl bg-roseSurfaceLowest border border-roseOutline p-5 space-y-4">
-              <h2 className="text-lg font-bold">Triaje Manchester rápido</h2>
-              <p className="text-sm text-roseTextMuted">
-                Nivel actual: <strong>{state.manchesterLevel ?? 'Sin clasificar'}</strong> • Síntomas
-                IVU: <strong>{state.ivuRecord.selectedSymptomIds.length}</strong>
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-bold">Triaje Manchester rápido</h2>
+                  <p className="text-sm text-roseTextMuted">
+                    Nivel actual: <strong>{state.manchesterLevel ?? 'Sin clasificar'}</strong> •
+                    Síntomas IVU: <strong>{state.ivuRecord.selectedSymptomIds.length}</strong>
+                  </p>
+                </div>
+                <a
+                  href={triageWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl bg-rosePrimary px-3.5 py-2 text-xs font-semibold text-white hover:bg-rosePrimaryPressed"
+                >
+                  Consultar estado por WhatsApp
+                </a>
+              </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -215,7 +242,19 @@ export default function App() {
               </div>
             </section>
 
-            <CalculatorsPanel onAttachSummaryToBooking={handleAttachSummaryToBooking} />
+            <CalculatorsPanel
+              onAttachSummaryToBooking={handleAttachSummaryToBooking}
+              onSyncTriage={({ level, symptomIds }) =>
+                setState((prev) => ({
+                  ...prev,
+                  manchesterLevel: level,
+                  ivuRecord: {
+                    ...prev.ivuRecord,
+                    selectedSymptomIds: symptomIds,
+                  },
+                }))
+              }
+            />
           </div>
         )}
       </main>
@@ -241,7 +280,7 @@ export default function App() {
               TikTok
             </a>
             <a
-              href={BRAND_CONFIG.whatsappUrl}
+              href={generalWhatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="underline"
