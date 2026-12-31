@@ -225,3 +225,72 @@ export const CAROUSEL_SLIDES: CarouselSlide[] = SERVICES.map((srv) => ({
   subtitle: srv.summary,
   serviceId: srv.id,
 }));
+export interface FetalWeekInfo {
+  week: number;
+  trimester: string;
+  fruit: string;
+  lengthCm: string;
+  weightGrams: string;
+  development: string;
+  tip: string;
+}
+
+export const FETAL_WEEKS: FetalWeekInfo[] = [
+  {
+    week: 8,
+    trimester: '1.º Trimestre',
+    fruit: 'Frambuesa',
+    lengthCm: '1.6 cm',
+    weightGrams: '1 g',
+    development: 'Se forman los esbozos de brazos y piernas; el corazón late con ritmo regular.',
+    tip: 'Mantén ácido fólico y consulta si hay sangrado o dolor pélvico intenso.',
+  },
+  {
+    week: 12,
+    trimester: '1.º Trimestre',
+    fruit: 'Lima',
+    lengthCm: '5.4 cm',
+    weightGrams: '14 g',
+    development: 'Completadas las estructuras básicas; aparecen reflejos iniciales.',
+    tip: 'Coordina tamizaje del primer trimestre y ecografía correspondiente.',
+  },
+  {
+    week: 16,
+    trimester: '2.º Trimestre',
+    fruit: 'Aguacate',
+    lengthCm: '11.6 cm',
+    weightGrams: '100 g',
+    development: 'Sus músculos se fortalecen; pronto podrías sentir sus primeros aleteos.',
+    tip: 'Revisa en consulta tus suplementos de hierro y calcio.',
+  },
+  {
+    week: 20,
+    trimester: '2.º Trimestre',
+    fruit: 'Banano',
+    lengthCm: '16.4 cm',
+    weightGrams: '300 g',
+    development: 'Aumenta la actividad fetal y se perfecciona la audición.',
+    tip: 'Ideal para seguimiento anatómico y control de presión arterial.',
+  },
+  {
+    week: 24,
+    trimester: '2.º Trimestre',
+    fruit: 'Choclo / Maíz',
+    lengthCm: '30 cm',
+    weightGrams: '600 g',
+    development: 'Maduración pulmonar en curso y ciclos de sueño-vigilia más definidos.',
+    tip: 'Vigila signos de alarma obstétrica y controles de laboratorio.',
+  },
+];
+
+export const ROTARY_FLIPBOOK = {
+  title: 'Rotafolio Institucional FEMSENSE.EC',
+  subtitle: 'Guía visual de planificación familiar, control prenatal y autocuidado.',
+  externalUrl: 'https://heyzine.com',
+  modules: [
+    'Métodos anticonceptivos e implante subdérmico',
+    'Señales de alarma en el embarazo',
+    'Salud íntima y prevención de IVU',
+    'Preparación para ecografía y consulta',
+  ],
+};
