@@ -8,7 +8,7 @@ export interface ServiceItem {
     | 'Medicina'
     | 'Estética'
     | 'Preventivo';
-  modality: 'Consultorio' | 'Domicilio' | 'Ambos';
+  modality: 'Consultorio' | 'Domicilio';
   duration: string;
   summary: string;
   includes: string[];
@@ -33,8 +33,11 @@ export const BRAND_CONFIG = {
   location: 'Carapungo, Quito, Ecuador · Consultorio y Visita a Domicilio',
   whatsappDigits: '593999029427',
   whatsappDisplay: '+593 99 902 9427',
+  whatsappUrl: 'https://wa.me/593999029427',
   instagram: '@femsense.ec',
+  instagramUrl: 'https://www.instagram.com/femsense.ec/',
   tiktok: 'femsense.ec',
+  tiktokUrl: 'https://www.tiktok.com/@femsense.ec',
   logo: `${AISTUDIO_DIR}/eb1a0ae9-8385-4c87-82c7-4cb923ef14d7_76bc2c1a.jpg`,
 };
 
@@ -56,20 +59,20 @@ export const SERVICES: ServiceItem[] = [
     id: 'obstetricia',
     name: 'Control Prenatal y Obstetricia',
     category: 'Obstetricia',
-    modality: 'Ambos',
+    modality: 'Consultorio',
     duration: '40 min',
     summary:
       'Acompañamiento del embarazo, signos de alarma, suplementación y plan de parto.',
     includes: ['Curva de peso y presión', 'Revisión de laboratorios', 'Guía por trimestre'],
     preparation: 'Traer carné prenatal y exámenes previos.',
     image: `${AISTUDIO_DIR}/banner_obstetricia_3dafa2ca.jpg`,
-    badge: 'Consultorio / Domicilio',
+    badge: 'Control prenatal',
   },
   {
     id: 'ecografia',
     name: 'Ecografía Obstétrica y Pélvica',
     category: 'Ecografía',
-    modality: 'Ambos',
+    modality: 'Consultorio',
     duration: '25–30 min',
     summary:
       'Valoración por imagen con enfoque obstétrico o ginecológico y reporte explicativo.',
@@ -110,7 +113,7 @@ export const SERVICES: ServiceItem[] = [
     id: 'nutricion',
     name: 'Nutrición Clínica y Metabólica',
     category: 'Medicina',
-    modality: 'Ambos',
+    modality: 'Consultorio',
     duration: '35 min',
     summary:
       'Planes nutricionales adaptados a embarazo, SOP, resistencia a la insulina y objetivos.',
@@ -121,22 +124,22 @@ export const SERVICES: ServiceItem[] = [
   },
   {
     id: 'medicina-general',
-    name: 'Medicina General y Domicilio',
+    name: 'Medicina General',
     category: 'Medicina',
-    modality: 'Ambos',
+    modality: 'Consultorio',
     duration: '30 min',
     summary:
       'Atención integral de cuadros agudos, control de síntomas y valoración en norte de Quito.',
     includes: ['Examen físico', 'Diagnóstico orientativo', 'Indicaciones y receta'],
     preparation: 'Tener a mano medicación actual.',
     image: `${AISTUDIO_DIR}/banner_medicina_general_2a18e89a.jpg`,
-    badge: 'Consultorio / Domicilio',
+    badge: 'Consulta clínica',
   },
   {
     id: 'sueroterapia',
     name: 'Sueroterapia Intravenosa',
     category: 'Medicina',
-    modality: 'Ambos',
+    modality: 'Consultorio',
     duration: '45 min',
     summary: 'Hidratación y soporte vitamínico supervisado según indicación clínica.',
     includes: ['Valoración previa', 'Aplicación segura', 'Monitoreo'],
@@ -148,7 +151,7 @@ export const SERVICES: ServiceItem[] = [
     id: 'curacion-heridas',
     name: 'Curación de Heridas',
     category: 'Medicina',
-    modality: 'Ambos',
+    modality: 'Consultorio',
     duration: '25–30 min',
     summary:
       'Limpieza, antisepsia y recambio de apósitos para heridas quirúrgicas o post-procedimiento.',
@@ -209,26 +212,10 @@ export const SERVICES: ServiceItem[] = [
   },
 ];
 
-export const CAROUSEL_SLIDES: CarouselSlide[] = [
-  {
-    id: 'slide-nutricion',
-    image: `${AISTUDIO_DIR}/NUTRICION1_f5248d3a.jpg`,
-    title: 'Nutrición y Bienestar Integral',
-    subtitle: 'Planes adaptados a cada etapa en Carapungo y norte de Quito.',
-    serviceId: 'nutricion',
-  },
-  {
-    id: 'slide-gineco',
-    image: `${AISTUDIO_DIR}/banner_ginecologia_6c2cf9f1.jpg`,
-    title: 'Ginecología y Salud Preventiva',
-    subtitle: 'Consultas confidenciales, diagnóstico y seguimiento cercano.',
-    serviceId: 'ginecologia',
-  },
-  {
-    id: 'slide-eco',
-    image: `${AISTUDIO_DIR}/banner_ecografia_61544b87.jpg`,
-    title: 'Ecografía y Control Prenatal',
-    subtitle: 'Acompañamiento obstétrico en consultorio o visita a domicilio.',
-    serviceId: 'ecografia',
-  },
-];
+export const CAROUSEL_SLIDES: CarouselSlide[] = SERVICES.map((srv) => ({
+  id: `slide-${srv.id}`,
+  image: srv.image,
+  title: srv.name,
+  subtitle: srv.summary,
+  serviceId: srv.id,
+}));
