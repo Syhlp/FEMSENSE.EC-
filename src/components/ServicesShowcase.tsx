@@ -1,208 +1,169 @@
-export interface ServiceItem {
-  id: string;
-  name: string;
-  category: 'Ginecología' | 'Obstetricia' | 'Ecografía' | 'Medicina' | 'Estética' | 'Preventivo';
-  modality: 'Consultorio' | 'Domicilio' | 'Ambos';
-  duration: string;
-  summary: string;
-  includes: string[];
-  preparation: string;
-  image: string;
-  badge: string;
+import { useState } from 'react';
+import {
+  CAROUSEL_SLIDES,
+  SERVICES,
+  type CarouselSlide,
+  type ServiceItem,
+} from '../data/femsenseData';
+import { assetUrl } from '../utils/clinical';
+
+interface Props {
+  selectedServiceId: string;
+  onSelectService: (service: ServiceItem) => void;
 }
 
-const AISTUDIO_DIR = 'assets/aistudio';
+export function ServicesShowcase({ selectedServiceId, onSelectService }: Props) {
+  const [category, setCategory] = useState<string>('Todos');
+  const [slideIdx, setSlideIdx] = useState(0);
 
-export const BRAND_CONFIG = {
-  name: 'FEMSENSE. EC, GINECOLOGIA-OBSTETRICIA-INTEGRAL',
-  shortName: 'FEMSENSE.EC',
-  location: 'Carapungo, Quito, Ecuador · Consultorio y Visita a Domicilio',
-  whatsappDigits: '593999029427',
-  whatsappDisplay: '+593 99 902 9427',
-  instagram: '@femsense.ec',
-  tiktok: 'femsense.ec',
-  logo: `${AISTUDIO_DIR}/eb1a0ae9-8385-4c87-82c7-4cb923ef14d7_76bc2c1a.jpg`,
-};
+  const categories = [
+    'Todos',
+    'Ginecología',
+    'Obstetricia',
+    'Ecografía',
+    'Preventivo',
+    'Medicina',
+    'Estética',
+  ];
 
-export const SERVICES: ServiceItem[] = [
-  {
-    id: 'ginecologia',
-    name: 'Consulta Ginecológica Integral',
-    category: 'Ginecología',
-    modality: 'Consultorio',
-    duration: '30–40 min',
-    summary: 'Evaluación preventiva, control de ciclo menstrual, infecciones y orientación personalizada.',
-    includes: ['Anamnesis y examen clínico', 'Plan diagnóstico', 'Receta y seguimiento'],
-    preparation: 'Evitar duchas vaginales 24 h previas si habrá toma de muestras.',
-    image: `${AISTUDIO_DIR}/banner_ginecologia_6c2cf9f1.jpg`,
-    badge: 'Más solicitado',
-  },
-  {
-    id: 'obstetricia',
-    name: 'Control Prenatal y Obstetricia',
-    category: 'Obstetricia',
-    modality: 'Ambos',
-    duration: '40 min',
-    summary: 'Acompañamiento del embarazo, signos de alarma, suplementación y plan de parto.',
-    includes: ['Curva de peso y presión', 'Revisión de laboratorios', 'Guía por trimestre'],
-    preparation: 'Traer carné prenatal y exámenes previos.',
-    image: `${AISTUDIO_DIR}/banner_obstetricia_3dafa2ca.jpg`,
-    badge: 'Consultorio / Domicilio',
-  },
-  {
-    id: 'ecografia',
-    name: 'Ecografía Obstétrica y Pélvica',
-    category: 'Ecografía',
-    modality: 'Ambos',
-    duration: '25–30 min',
-    summary: 'Valoración por imagen con enfoque obstétrico o ginecológico y reporte explicativo.',
-    includes: ['Biometría / valoración anatómica', 'Imágenes de referencia', 'Orientación médica'],
-    preparation: 'Para pélvica/abdominal, acudir con vejiga moderadamente llena.',
-    image: `${AISTUDIO_DIR}/banner_ecografia_61544b87.jpg`,
-    badge: 'Diagnóstico',
-  },
-  {
-    id: 'implante-colocacion',
-    name: 'Colocación de Implante Subdérmico',
-    category: 'Preventivo',
-    modality: 'Consultorio',
-    duration: '30 min',
-    summary: 'Asesoría anticonceptiva e inserción ambulatoria con técnica aséptica.',
-    includes: ['Elegibilidad clínica', 'Procedimiento ambulatorio', 'Control post-colocación'],
-    preparation: 'Informar alergias o medicación actual.',
-    image: `${AISTUDIO_DIR}/banner_colocacion_implante_737ef8f6.jpg`,
-    badge: 'Planificación',
-  },
-  {
-    id: 'implante-extraccion',
-    name: 'Extracción de Implante Subdérmico',
-    category: 'Preventivo',
-    modality: 'Consultorio',
-    duration: '30 min',
-    summary: 'Retiro seguro del implante y asesoría para continuidad o cambio de método.',
-    includes: ['Evaluación del sitio', 'Extracción con anestesia local', 'Orientación anticonceptiva'],
-    preparation: 'Acudir con control previo si lo tienes.',
-    image: `${AISTUDIO_DIR}/banner_extraccion_implante_6efa9ad0.jpg`,
-    badge: 'Planificación',
-  },
-  {
-    id: 'nutricion',
-    name: 'Nutrición Clínica y Metabólica',
-    category: 'Medicina',
-    modality: 'Ambos',
-    duration: '35 min',
-    summary: 'Planes nutricionales adaptados a embarazo, SOP, resistencia a la insulina y objetivos.',
-    includes: ['Evaluación de hábitos', 'Pauta alimentaria', 'Seguimiento'],
-    preparation: 'Traer exámenes recientes si dispones.',
-    image: `${AISTUDIO_DIR}/banner_nutricion_41216e3d.jpg`,
-    badge: 'Plan personalizado',
-  },
-  {
-    id: 'medicina-general',
-    name: 'Medicina General y Domicilio',
-    category: 'Medicina',
-    modality: 'Ambos',
-    duration: '30 min',
-    summary: 'Atención integral de cuadros agudos, control de síntomas y valoración en norte de Quito.',
-    includes: ['Examen físico', 'Diagnóstico orientativo', 'Indicaciones y receta'],
-    preparation: 'Tener a mano medicación actual.',
-    image: `${AISTUDIO_DIR}/banner_medicina_general_2a18e89a.jpg`,
-    badge: 'Consultorio / Domicilio',
-  },
-  {
-    id: 'sueroterapia',
-    name: 'Sueroterapia Intravenosa',
-    category: 'Medicina',
-    modality: 'Ambos',
-    duration: '45 min',
-    summary: 'Hidratación y soporte vitamínico supervisado según indicación clínica.',
-    includes: ['Valoración previa', 'Aplicación segura', 'Monitoreo'],
-    preparation: 'Hidratarse previamente y reportar alergias.',
-    image: `${AISTUDIO_DIR}/banner_sueroterapia_6528ee97.jpg`,
-    badge: 'Soporte',
-  },
-  {
-    id: 'curacion-heridas',
-    name: 'Curación de Heridas',
-    category: 'Medicina',
-    modality: 'Ambos',
-    duration: '25–30 min',
-    summary: 'Limpieza, antisepsia y recambio de apósitos para heridas quirúrgicas o post-procedimiento.',
-    includes: ['Valoración de cicatrización', 'Curación estéril', 'Pauta de cuidado en casa'],
-    preparation: 'No aplicar cremas caseras antes de la cita.',
-    image: `${AISTUDIO_DIR}/banner_curacion_heridas_6315a9e9.jpg`,
-    badge: 'Cuidado local',
-  },
-  {
-    id: 'pediatria',
-    name: 'Orientación Pediátrica',
-    category: 'Preventivo',
-    modality: 'Consultorio',
-    duration: '30 min',
-    summary: 'Seguimiento general, dudas de crianza y derivación oportuna cuando corresponda.',
-    includes: ['Revisión de síntomas', 'Guía para padres', 'Plan de control'],
-    preparation: 'Traer carné o registros previos.',
-    image: `${AISTUDIO_DIR}/banner_pediatria_345fc6ee.jpg`,
-    badge: 'Familia',
-  },
-  {
-    id: 'diseno-labios',
-    name: 'Diseño de Labios',
-    category: 'Estética',
-    modality: 'Consultorio',
-    duration: '45 min',
-    summary: 'Perfilado y armonización labial con enfoque natural y valoración anatómica previa.',
-    includes: ['Diagnóstico estético', 'Procedimiento ambulatorio', 'Cuidados posteriores'],
-    preparation: 'Evitar procedimientos dentales inmediatos.',
-    image: `${AISTUDIO_DIR}/banner_diseno_labios_5b872314.jpg`,
-    badge: 'Estética médica',
-  },
-  {
-    id: 'hydralips',
-    name: 'Hydralips',
-    category: 'Estética',
-    modality: 'Consultorio',
-    duration: '35 min',
-    summary: 'Hidratación profunda y revitalización labial sin volumen artificial.',
-    includes: ['Preparación labial', 'Infusión hidratante', 'Recomendaciones diarias'],
-    preparation: 'Acudir sin labial ni exfoliaciones agresivas el mismo día.',
-    image: `${AISTUDIO_DIR}/banner_hydralips_93816b01.jpg`,
-    badge: 'Hidratación',
-  },
-  {
-    id: 'rinomodelacion',
-    name: 'Rinomodelación',
-    category: 'Estética',
-    modality: 'Consultorio',
-    duration: '45 min',
-    summary: 'Armonización nasal no quirúrgica con evaluación de perfil y consentimiento informado.',
-    includes: ['Análisis facial', 'Aplicación dirigida', 'Control de seguimiento'],
-    preparation: 'Evitar gafas pesadas tras el procedimiento según indicación.',
-    image: `${AISTUDIO_DIR}/banner_rinomodelacion_c5ec435d.jpg`,
-    badge: 'Estética médica',
-  },
-];
+  const filtered =
+    category === 'Todos' ? SERVICES : SERVICES.filter((s) => s.category === category);
 
-export const CAROUSEL_SLIDES = [
-  {
-    id: 'slide-nutricion',
-    image: `${AISTUDIO_DIR}/NUTRICION1_f5248d3a.jpg`,
-    title: 'Nutrición y Bienestar Integral',
-    subtitle: 'Planes adaptados a cada etapa en Carapungo y norte de Quito.',
-    serviceId: 'nutricion',
-  },
-  {
-    id: 'slide-gineco',
-    image: `${AISTUDIO_DIR}/banner_ginecologia_6c2cf9f1.jpg`,
-    title: 'Ginecología y Salud Preventiva',
-    subtitle: 'Consultas confidenciales, diagnóstico y seguimiento cercano.',
-    serviceId: 'ginecologia',
-  },
-  {
-    id: 'slide-eco',
-    image: `${AISTUDIO_DIR}/banner_ecografia_61544b87.jpg`,
-    title: 'Ecografía y Control Prenatal',
-    subtitle: 'Acompañamiento obstétrico en consultorio o visita a domicilio.',
-    serviceId: 'ecografia',
-  },
-];
+  const activeSlide: CarouselSlide = CAROUSEL_SLIDES[slideIdx % CAROUSEL_SLIDES.length];
+  const activeSlideService =
+    SERVICES.find((s) => s.id === activeSlide.serviceId) ?? SERVICES[0];
+
+  return (
+    <section className="space-y-4">
+      {/* Carrusel principal */}
+      <div className="relative overflow-hidden rounded-3xl border border-roseOutline bg-roseSurface shadow-sm">
+        <div className="grid md:grid-cols-2">
+          <div className="relative aspect-[16/10] md:aspect-auto bg-roseSurfaceHigh">
+            <img
+              src={assetUrl(activeSlide.image)}
+              alt={activeSlide.title}
+              className="h-full w-full object-cover"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = 'none';
+              }}
+            />
+            <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-roseText">
+              {activeSlideService.badge}
+            </span>
+          </div>
+
+          <div className="flex flex-col justify-between p-5 text-roseText">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-roseTextMuted">
+                {activeSlideService.category} · {activeSlideService.modality} ·{' '}
+                {activeSlideService.duration}
+              </p>
+              <h2 className="text-xl font-bold">{activeSlide.title}</h2>
+              <p className="text-sm text-roseTextMuted">{activeSlide.subtitle}</p>
+              <p className="text-xs text-roseText">{activeSlideService.summary}</p>
+              <ul className="space-y-1 pt-1 text-xs">
+                {activeSlideService.includes.map((item) => (
+                  <li key={item}>• {item}</li>
+                ))}
+              </ul>
+              <p className="rounded-xl bg-white/80 p-2.5 text-xs text-roseTextMuted">
+                <strong>Preparación:</strong> {activeSlideService.preparation}
+              </p>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSlideIdx(
+                      (i) => (i - 1 + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length,
+                    )
+                  }
+                  className="rounded-xl border border-roseOutline bg-white px-3 py-1.5 text-xs font-semibold hover:bg-roseSurfaceHigh"
+                >
+                  ← Anterior
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSlideIdx((i) => (i + 1) % CAROUSEL_SLIDES.length)}
+                  className="rounded-xl border border-roseOutline bg-white px-3 py-1.5 text-xs font-semibold hover:bg-roseSurfaceHigh"
+                >
+                  Siguiente →
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectService(activeSlideService)}
+                className="rounded-xl bg-rosePrimary px-4 py-2 text-xs font-semibold text-white hover:bg-rosePrimaryPressed"
+              >
+                Agendar este servicio
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filtro por categoría */}
+      <div className="flex flex-wrap gap-2">
+        {categories.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => setCategory(cat)}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              category === cat
+                ? 'bg-rosePrimary text-white'
+                : 'border border-roseOutline bg-white text-roseText hover:bg-roseSurface'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Grid descriptivo */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((srv) => {
+          const isSelected = srv.id === selectedServiceId;
+          return (
+            <article
+              key={srv.id}
+              className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
+                isSelected
+                  ? 'border-rosePrimary bg-roseSurface ring-2 ring-roseSoft'
+                  : 'border-roseOutline bg-white'
+              }`}
+            >
+              <div className="space-y-2">
+                <div className="aspect-[16/9] overflow-hidden rounded-xl bg-roseSurfaceHigh">
+                  <img
+                    src={assetUrl(srv.image)}
+                    alt={srv.name}
+                    className="h-full w-full object-cover"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-semibold text-roseTextMuted">
+                  <span>{srv.category}</span>
+                  <span>{srv.modality}</span>
+                </div>
+                <h3 className="text-sm font-bold text-roseText">{srv.name}</h3>
+                <p className="text-xs text-roseTextMuted">{srv.summary}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectService(srv)}
+                className="mt-4 w-full rounded-xl border border-rosePrimary py-2 text-xs font-semibold text-rosePrimary hover:bg-rosePrimary hover:text-white"
+              >
+                {isSelected ? 'Seleccionado en cita' : 'Elegir servicio'}
+              </button>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
