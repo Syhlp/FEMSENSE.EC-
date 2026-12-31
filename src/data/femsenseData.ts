@@ -1,7 +1,13 @@
 export interface ServiceItem {
   id: string;
   name: string;
-  category: 'Ginecología' | 'Obstetricia' | 'Ecografía' | 'Medicina' | 'Estética' | 'Preventivo';
+  category:
+    | 'Ginecología'
+    | 'Obstetricia'
+    | 'Ecografía'
+    | 'Medicina'
+    | 'Estética'
+    | 'Preventivo';
   modality: 'Consultorio' | 'Domicilio' | 'Ambos';
   duration: string;
   summary: string;
@@ -9,6 +15,14 @@ export interface ServiceItem {
   preparation: string;
   image: string;
   badge: string;
+}
+
+export interface CarouselSlide {
+  id: string;
+  image: string;
+  title: string;
+  subtitle: string;
+  serviceId: string;
 }
 
 const AISTUDIO_DIR = 'assets/aistudio';
@@ -31,7 +45,8 @@ export const SERVICES: ServiceItem[] = [
     category: 'Ginecología',
     modality: 'Consultorio',
     duration: '30–40 min',
-    summary: 'Evaluación preventiva, control de ciclo menstrual, infecciones y orientación personalizada.',
+    summary:
+      'Evaluación preventiva, control de ciclo menstrual, infecciones y orientación personalizada.',
     includes: ['Anamnesis y examen clínico', 'Plan diagnóstico', 'Receta y seguimiento'],
     preparation: 'Evitar duchas vaginales 24 h previas si habrá toma de muestras.',
     image: `${AISTUDIO_DIR}/banner_ginecologia_6c2cf9f1.jpg`,
@@ -43,7 +58,8 @@ export const SERVICES: ServiceItem[] = [
     category: 'Obstetricia',
     modality: 'Ambos',
     duration: '40 min',
-    summary: 'Acompañamiento del embarazo, signos de alarma, suplementación y plan de parto.',
+    summary:
+      'Acompañamiento del embarazo, signos de alarma, suplementación y plan de parto.',
     includes: ['Curva de peso y presión', 'Revisión de laboratorios', 'Guía por trimestre'],
     preparation: 'Traer carné prenatal y exámenes previos.',
     image: `${AISTUDIO_DIR}/banner_obstetricia_3dafa2ca.jpg`,
@@ -55,7 +71,8 @@ export const SERVICES: ServiceItem[] = [
     category: 'Ecografía',
     modality: 'Ambos',
     duration: '25–30 min',
-    summary: 'Valoración por imagen con enfoque obstétrico o ginecológico y reporte explicativo.',
+    summary:
+      'Valoración por imagen con enfoque obstétrico o ginecológico y reporte explicativo.',
     includes: ['Biometría / valoración anatómica', 'Imágenes de referencia', 'Orientación médica'],
     preparation: 'Para pélvica/abdominal, acudir con vejiga moderadamente llena.',
     image: `${AISTUDIO_DIR}/banner_ecografia_61544b87.jpg`,
@@ -80,7 +97,11 @@ export const SERVICES: ServiceItem[] = [
     modality: 'Consultorio',
     duration: '30 min',
     summary: 'Retiro seguro del implante y asesoría para continuidad o cambio de método.',
-    includes: ['Evaluación del sitio', 'Extracción con anestesia local', 'Orientación anticonceptiva'],
+    includes: [
+      'Evaluación del sitio',
+      'Extracción con anestesia local',
+      'Orientación anticonceptiva',
+    ],
     preparation: 'Acudir con control previo si lo tienes.',
     image: `${AISTUDIO_DIR}/banner_extraccion_implante_6efa9ad0.jpg`,
     badge: 'Planificación',
@@ -91,7 +112,8 @@ export const SERVICES: ServiceItem[] = [
     category: 'Medicina',
     modality: 'Ambos',
     duration: '35 min',
-    summary: 'Planes nutricionales adaptados a embarazo, SOP, resistencia a la insulina y objetivos.',
+    summary:
+      'Planes nutricionales adaptados a embarazo, SOP, resistencia a la insulina y objetivos.',
     includes: ['Evaluación de hábitos', 'Pauta alimentaria', 'Seguimiento'],
     preparation: 'Traer exámenes recientes si dispones.',
     image: `${AISTUDIO_DIR}/banner_nutricion_41216e3d.jpg`,
@@ -103,7 +125,8 @@ export const SERVICES: ServiceItem[] = [
     category: 'Medicina',
     modality: 'Ambos',
     duration: '30 min',
-    summary: 'Atención integral de cuadros agudos, control de síntomas y valoración en norte de Quito.',
+    summary:
+      'Atención integral de cuadros agudos, control de síntomas y valoración en norte de Quito.',
     includes: ['Examen físico', 'Diagnóstico orientativo', 'Indicaciones y receta'],
     preparation: 'Tener a mano medicación actual.',
     image: `${AISTUDIO_DIR}/banner_medicina_general_2a18e89a.jpg`,
@@ -127,7 +150,8 @@ export const SERVICES: ServiceItem[] = [
     category: 'Medicina',
     modality: 'Ambos',
     duration: '25–30 min',
-    summary: 'Limpieza, antisepsia y recambio de apósitos para heridas quirúrgicas o post-procedimiento.',
+    summary:
+      'Limpieza, antisepsia y recambio de apósitos para heridas quirúrgicas o post-procedimiento.',
     includes: ['Valoración de cicatrización', 'Curación estéril', 'Pauta de cuidado en casa'],
     preparation: 'No aplicar cremas caseras antes de la cita.',
     image: `${AISTUDIO_DIR}/banner_curacion_heridas_6315a9e9.jpg`,
@@ -151,7 +175,8 @@ export const SERVICES: ServiceItem[] = [
     category: 'Estética',
     modality: 'Consultorio',
     duration: '45 min',
-    summary: 'Perfilado y armonización labial con enfoque natural y valoración anatómica previa.',
+    summary:
+      'Perfilado y armonización labial con enfoque natural y valoración anatómica previa.',
     includes: ['Diagnóstico estético', 'Procedimiento ambulatorio', 'Cuidados posteriores'],
     preparation: 'Evitar procedimientos dentales inmediatos.',
     image: `${AISTUDIO_DIR}/banner_diseno_labios_5b872314.jpg`,
@@ -175,7 +200,8 @@ export const SERVICES: ServiceItem[] = [
     category: 'Estética',
     modality: 'Consultorio',
     duration: '45 min',
-    summary: 'Armonización nasal no quirúrgica con evaluación de perfil y consentimiento informado.',
+    summary:
+      'Armonización nasal no quirúrgica con evaluación de perfil y consentimiento informado.',
     includes: ['Análisis facial', 'Aplicación dirigida', 'Control de seguimiento'],
     preparation: 'Evitar gafas pesadas tras el procedimiento según indicación.',
     image: `${AISTUDIO_DIR}/banner_rinomodelacion_c5ec435d.jpg`,
@@ -183,7 +209,7 @@ export const SERVICES: ServiceItem[] = [
   },
 ];
 
-export const CAROUSEL_SLIDES = [
+export const CAROUSEL_SLIDES: CarouselSlide[] = [
   {
     id: 'slide-nutricion',
     image: `${AISTUDIO_DIR}/NUTRICION1_f5248d3a.jpg`,
