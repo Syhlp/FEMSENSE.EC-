@@ -40,8 +40,6 @@ export const BRAND_CONFIG = {
   tiktokUrl: 'https://www.tiktok.com/@femsense.ec',
   logo: `${AISTUDIO_DIR}/eb1a0ae9-8385-4c87-82c7-4cb923ef14d7_76bc2c1a.jpg`,
 };
-logo: `${AISTUDIO_DIR}/eb1a0ae9-8385-4c87-82c7-4cb923ef14d7_76bc2c1a.jpg`,
-};
 
 export function buildWhatsAppUrl(message?: string): string {
   const base = `https://wa.me/${BRAND_CONFIG.whatsappDigits}`;
@@ -49,14 +47,6 @@ export function buildWhatsAppUrl(message?: string): string {
   return `${base}?text=${encodeURIComponent(message.trim())}`;
 }
 
-export const SERVICES: ServiceItem[] = [
-```[cite: 3]
-
-### Pasos rápidos
-1. Deja las líneas 30–42 tal como están en tu captura (ya tienen `@femsenseec` bien corregido)[cite: 3].
-2. Da enter después de `};` (línea 42), pega `export function buildWhatsAppUrl(...)` y haz **Commit changes**[cite: 3].
-
-Cuando guardes, avísame para seguir con `CalculatorsPanel.tsx`.
 export const SERVICES: ServiceItem[] = [
   {
     id: 'ginecologia',
